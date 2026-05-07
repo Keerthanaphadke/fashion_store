@@ -1,0 +1,10 @@
+target/
+*.class
+.settings/
+.classpath
+.project
+.idea/
+*.iml
+*.log
+tomcat_output.txt
+src/main/java/com/fashionstore/util/TestDB.java

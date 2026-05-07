@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | Fashion Store</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav>
+        <div class="logo">Fashion<span>Store</span></div>
+        <ul class="nav-links">
+            <li><a href="home.html">Home</a></li>
+            <li><a href="products.html?categoryId=1">Men</a></li>
+            <li><a href="products.html?categoryId=2">Women</a></li>
+            <li><a href="products.html?categoryId=3">Kids</a></li>
+        </ul>
+        <div class="nav-icons">
+            <a href="my-orders.html"><i class="fas fa-box"></i> Orders</a>
+            <a href="logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="auth-container" style="min-height: auto; margin-top: 40px;">
+            <div class="auth-card" style="max-width: 600px;">
+                <h2>My Profile</h2>
+                <div id="profile-info">
+                    <p>Loading profile...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function loadProfile() {
+            // We can fetch profile info from a servlet. 
+            // For now, let's assume we have a /profile endpoint or just use session.
+            // I'll create a ProfileServlet to return the logged-in user's info.
+            try {
+                const response = await fetch('/fashion-store/profile');
+                if (response.status === 401) {
+                    window.location.href = 'login.html';
+                    return;
+                }
+                const user = await response.json();
+                document.getElementById('profile-info').innerHTML = `
+                    <div style="text-align: left; line-height: 2;">
+                        <p><strong>Full Name:</strong> ${user.fullName}</p>
+                        <p><strong>Email:</strong> ${user.email}</p>
+                        <p><strong>Phone:</strong> ${user.phone}</p>
+                        <p><strong>Address:</strong> ${user.addressLine || 'Not set'}</p>
+                        <p><strong>City:</strong> ${user.city || 'Not set'}</p>
+                        <p><strong>State:</strong> ${user.state || 'Not set'}</p>
+                        <p><strong>Pincode:</strong> ${user.pincode || 'Not set'}</p>
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Error loading profile:', error);
+            }
+        }
+        window.onload = loadProfile;
+    </script>
+</body>
+</html>

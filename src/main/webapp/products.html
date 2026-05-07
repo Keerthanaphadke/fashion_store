@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products | Fashion Store</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav>
+        <div class="logo">Fashion<span>Store</span></div>
+        <ul class="nav-links">
+            <li><a href="home.html">Home</a></li>
+            <li><a href="products.html">All</a></li>
+            <li><a href="products.html?categoryId=1">Men</a></li>
+            <li><a href="products.html?categoryId=2">Women</a></li>
+            <li><a href="products.html?categoryId=3">Kids</a></li>
+        </ul>
+        <div class="nav-icons">
+            <a href="cart.html"><i class="fas fa-shopping-bag"></i></a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h2 id="category-title" style="margin-bottom: 30px; font-weight: 800;">Our Collection</h2>
+        <div class="product-grid" id="product-container">
+            <!-- Loaded via JS -->
+        </div>
+    </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        let categoryId = urlParams.get('categoryId');
+
+        async function loadProducts(catId = null) {
+            if (catId) categoryId = catId;
+            const container = document.getElementById('product-container');
+            container.innerHTML = '<p>Loading products...</p>';
+            
+            let url = '/fashion-store/products';
+            if (categoryId) url += '?categoryId=' + categoryId;
+            
+            try {
+                const response = await fetch(url);
+                const products = await response.json();
+                
+                container.innerHTML = '';
+                if (products.length === 0) {
+                    container.innerHTML = '<p>No products found.</p>';
+                    return;
+                }
+
+                products.forEach(product => {
+                    const discountPrice = product.basePrice * (1 - product.discountPercent / 100);
+                    container.innerHTML += `
+                        <div class="product-card" onclick="location.href='product-details.html?id=${product.productId}'">
+                            <div class="product-img">
+                                <img src="${product.mainImage}" alt="${product.productName}">
+                            </div>
+                            <div class="product-info">
+                                <div class="product-brand">${product.brand}</div>
+                                <div class="product-name">${product.productName}</div>
+                                <div class="product-price">
+                                    <span class="current-price">₹${discountPrice.toFixed(2)}</span>
+                                    ${product.discountPercent > 0 ? `
+                                        <span class="original-price">₹${product.basePrice}</span>
+                                        <span class="discount">(${product.discountPercent}% OFF)</span>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+            } catch (e) { console.error(e); }
+        }
+        window.onload = () => loadProducts();
+    </script>
+</body>
+</html>

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details | Fashion Store</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        .details-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            margin-top: 40px;
+        }
+        .main-img {
+            width: 100%;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+        }
+        .info-section h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        .info-section .brand {
+            font-size: 20px;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+        .info-section .price-box {
+            margin: 20px 0;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .info-section .current-price {
+            font-size: 28px;
+            font-weight: 800;
+        }
+        .size-selector {
+            margin: 30px 0;
+        }
+        .size-options {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .size-btn {
+            width: 50px;
+            height: 50px;
+            border: 1px solid var(--border-color);
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+        .size-btn.selected {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: #fff0f3;
+        }
+        .action-btns {
+            display: flex;
+            gap: 20px;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="logo">Fashion<span>Store</span></div>
+        <ul class="nav-links">
+            <li><a href="home.html">Home</a></li>
+            <li><a href="#">Men</a></li>
+            <li><a href="#">Women</a></li>
+            <li><a href="#">Kids</a></li>
+        </ul>
+        <div class="nav-icons">
+            <a href="cart.html"><i class="fas fa-shopping-bag"></i></a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="details-container" id="product-details">
+            <!-- Content loaded via JS -->
+        </div>
+    </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const productId = urlParams.get('id');
+        let selectedVariantId = null;
+
+        async function loadProductDetails() {
+            if (!productId) return;
+
+            try {
+                const response = await fetch(`/fashion-store/products?productId=${productId}`);
+                const product = await response.json();
+                
+                // For variants, we'd normally have another endpoint or include them in the response
+                // For now, let's assume we have a way to get them. I'll add a variant fetch too.
+                const varResponse = await fetch(`/fashion-store/variants?productId=${productId}`);
+                const variants = await varResponse.json();
+
+                const discountPrice = product.basePrice * (1 - product.discountPercent / 100);
+                
+                document.getElementById('product-details').innerHTML = `
+                    <div class="img-section">
+                        <img src="${product.mainImage || 'https://via.placeholder.com/600x800'}" class="main-img" alt="${product.productName}">
+                    </div>
+                    <div class="info-section">
+                        <div class="brand">${product.brand || 'Premium Brand'}</div>
+                        <h1>${product.productName}</h1>
+                        <p style="color: var(--text-muted); margin-bottom: 20px;">${product.description}</p>
+                        
+                        <div class="price-box">
+                            <span class="current-price">₹${discountPrice.toFixed(2)}</span>
+                            ${product.discountPercent > 0 ? `
+                                <span class="original-price" style="font-size: 18px;">₹${product.basePrice}</span>
+                                <span class="discount" style="font-size: 18px;">(${product.discountPercent}% OFF)</span>
+                            ` : ''}
+                        </div>
+
+                        <div class="size-selector">
+                            <p style="font-weight: 700;">SELECT SIZE</p>
+                            <div class="size-options">
+                                ${variants.map(v => `
+                                    <div class="size-btn" onclick="selectSize(this, ${v.variantId})">${v.size}</div>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div class="action-btns">
+                            <button class="btn btn-primary" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 10px;" onclick="addToCart()">
+                                <i class="fas fa-shopping-bag"></i> ADD TO BAG
+                            </button>
+                            <button class="btn" style="border: 1px solid var(--border-color); flex: 0.5;">
+                                <i class="far fa-heart"></i> WISHLIST
+                            </button>
+                        </div>
+
+                        <div style="margin-top: 40px; border-top: 1px solid var(--border-color); padding-top: 20px;">
+                            <p style="font-weight: 700; margin-bottom: 10px;">PRODUCT DETAILS</p>
+                            <ul style="font-size: 14px; color: var(--text-muted); padding-left: 20px;">
+                                <li>100% Genuine Product</li>
+                                <li>Easy 7 days returns and exchanges</li>
+                                <li>Try & Buy available</li>
+                            </ul>
+                        </div>
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Error loading product details:', error);
+            }
+        }
+
+        function selectSize(btn, variantId) {
+            document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            selectedVariantId = variantId;
+        }
+
+        async function addToCart() {
+            if (!selectedVariantId) {
+                alert('Please select a size first!');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/fashion-store/cart', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: `action=add&variantId=${selectedVariantId}&quantity=1`
+                });
+                
+                if (response.ok) {
+                    alert('Product added to cart!');
+                } else {
+                    alert('Failed to add to cart. Please login.');
+                    window.location.href = 'login.html';
+                }
+            } catch (error) {
+                console.error('Error adding to cart:', error);
+            }
+        }
+
+        window.onload = loadProductDetails;
+    </script>
+</body>
+</html>

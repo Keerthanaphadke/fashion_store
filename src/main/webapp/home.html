@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home | Fashion Store</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <nav>
+        <div class="logo">Fashion<span>Store</span></div>
+        <ul class="nav-links">
+            <li><a href="products.html">All</a></li>
+            <li><a href="products.html?categoryId=1">Men</a></li>
+            <li><a href="products.html?categoryId=2">Women</a></li>
+            <li><a href="products.html?categoryId=3">Kids</a></li>
+        </ul>
+        <div class="nav-icons">
+            <a href="profile.html"><i class="fas fa-user"></i></a>
+            <i class="fas fa-search"></i>
+            <a href="cart.html"><i class="fas fa-shopping-bag"></i></a>
+            <a href="logout"
+                style="font-size: 14px; font-weight: 600; text-decoration: none; color: var(--secondary);">Logout</a>
+        </div>
+    </nav>
+
+    <div class="hero" style="height: 400px; margin-bottom: 40px;">
+        <h2 style="font-size: 48px;">New Arrivals</h2>
+        <p>Check out the latest summer collection for 2026</p>
+        <a href="products.html" class="btn btn-primary">Shop All Products</a>
+    </div>
+
+    <div class="container">
+        <h2 style="margin-bottom: 30px; font-weight: 800;">Shop by Category</h2>
+        <div class="product-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 60px;">
+            <div class="product-card" style="height: 300px; cursor: pointer;"
+                onclick="location.href='products.html?categoryId=1'">
+                <div class="product-img" style="height: 100%;">
+                    <img src="https://images.unsplash.com/photo-1490578474895-699cd4e2cf59?auto=format&fit=crop&w=800&q=80"
+                        alt="Men">
+                    <div
+                        style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center;">
+                        <h3 style="color: white; font-size: 24px;">MEN</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="product-card" style="height: 300px; cursor: pointer;"
+                onclick="location.href='products.html?categoryId=2'">
+                <div class="product-img" style="height: 100%;">
+                    <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=800&q=80"
+                        alt="Women">
+                    <div
+                        style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center;">
+                        <h3 style="color: white; font-size: 24px;">WOMEN</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="product-card" style="height: 300px; cursor: pointer;"
+                onclick="location.href='products.html?categoryId=3'">
+                <div class="product-img" style="height: 100%;">
+                    <img src="https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcRgr7MGAfVv-6S1A-gUw_itxxwV--JwGtYp9tbq00FRqdav_e5fcJhkG1mqqD5stEq-LPXcxwlyUNxch8Nt-I9buGe-v33uFvr0JfIxU-ZGUfuZ-QgoSQy_5w"
+                        alt="Kids">
+                    <div
+                        style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center;">
+                        <h3 style="color: white; font-size: 24px;">KIDS</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h2 style="margin-bottom: 30px; font-weight: 800;">Featured Products</h2>
+        <div class="product-grid" id="featured-products">
+            <!-- Loaded via JS -->
+        </div>
+    </div>
+
+    <script>
+        async function loadFeatured() {
+            const container = document.getElementById('featured-products');
+            try {
+                const response = await fetch('/fashion-store/products');
+                const products = await response.json();
+
+                products.slice(0, 4).forEach(product => {
+                    const discountPrice = product.basePrice * (1 - product.discountPercent / 100);
+                    container.innerHTML += `
+                        <div class="product-card" onclick="location.href='product-details.html?id=${product.productId}'">
+                            <div class="product-img">
+                                <img src="${product.mainImage}" alt="${product.productName}">
+                            </div>
+                            <div class="product-info">
+                                <div class="product-brand">${product.brand}</div>
+                                <div class="product-name">${product.productName}</div>
+                                <div class="product-price">
+                                    <span class="current-price">₹${discountPrice.toFixed(2)}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+            } catch (e) { console.error(e); }
+        }
+        window.onload = loadFeatured;
+    </script>
+
+</body>
+
+</html>
