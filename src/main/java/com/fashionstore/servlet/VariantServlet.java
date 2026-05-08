@@ -6,7 +6,9 @@ import com.fashionstore.model.ProductVariant;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.*;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
 
@@ -17,7 +19,6 @@ public class VariantServlet extends HttpServlet {
 
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         String productIdStr = request.getParameter("productId");
-        
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
 
@@ -25,6 +26,8 @@ public class VariantServlet extends HttpServlet {
             int productId = Integer.parseInt(productIdStr);
             List<ProductVariant> variants = productDAO.getVariantsByProductId(productId);
             objectMapper.writeValue(response.getWriter(), variants);
+        } else {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
         }
     }
 }

@@ -41,6 +41,26 @@ public class ProductDAO {
         return products;
     }
 
+    public List<Product> searchProducts(String query) {
+        List<Product> products = new ArrayList<>();
+        String sql = "SELECT * FROM products WHERE (product_name LIKE ? OR brand LIKE ? OR description LIKE ?) AND status = 'ACTIVE'";
+        try (Connection conn = DatabaseConfig.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            String searchTerm = "%" + query + "%";
+            ps.setString(1, searchTerm);
+            ps.setString(2, searchTerm);
+            ps.setString(3, searchTerm);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    products.add(mapProduct(rs));
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return products;
+    }
+
     public Product getProductById(int productId) {
         String sql = "SELECT * FROM products WHERE product_id = ?";
         try (Connection conn = DatabaseConfig.getConnection();

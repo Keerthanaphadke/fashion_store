@@ -48,7 +48,9 @@ public class CartDAO {
 
     public List<CartItem> getCartItems(int cartId) {
         List<CartItem> items = new ArrayList<>();
-        String sql = "SELECT ci.*, p.product_name, pv.size, p.base_price, p.discount_percent, p.main_image " +
+        String sql = "SELECT ci.*, p.product_name, pv.size, " +
+                     "(p.base_price * (1 - p.discount_percent / 100.0)) as discounted_price, " +
+                     "p.main_image " +
                      "FROM cart_items ci " +
                      "JOIN product_variants pv ON ci.variant_id = pv.variant_id " +
                      "JOIN products p ON pv.product_id = p.product_id " +
@@ -65,7 +67,7 @@ public class CartDAO {
                     item.setQuantity(rs.getInt("quantity"));
                     item.setProductName(rs.getString("product_name"));
                     item.setSize(rs.getString("size"));
-                    item.setPrice(rs.getBigDecimal("base_price"));
+                    item.setPrice(rs.getBigDecimal("discounted_price"));
                     item.setImage(rs.getString("main_image"));
                     items.add(item);
                 }

@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Shopping Bag | Fashion Store</title>
     <link rel="stylesheet" href="css/style.css">
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -88,6 +89,7 @@
                     <div class="summary-row total-row"><span>Total Amount</span> <span id="total-amount">₹99</span></div>
                 </div>
                 <button class="btn btn-primary" style="width: 100%; margin-top: 20px;" onclick="location.href='checkout.html'">PLACE ORDER</button>
+                <button class="btn" style="width: 100%; margin-top: 10px; background: #eee; color: #666;" onclick="clearCart()">CLEAR BAG</button>
             </div>
         </div>
     </div>
@@ -95,7 +97,7 @@
     <script>
         async function loadCart() {
             try {
-                const response = await fetch('/fashion-store/cart');
+                const response = await fetch('cart');
                 if (response.status === 401) {
                     window.location.href = 'login.html';
                     return;
@@ -134,17 +136,33 @@
         }
 
         async function removeItem(cartItemId) {
-            if (!confirm('Are you sure you want to remove this item?')) return;
-            
             try {
-                await fetch(`/fashion-store/cart?action=remove&cartItemId=${cartItemId}`, { method: 'POST' });
-                loadCart();
+                const response = await fetch(`cart?action=remove&cartItemId=${cartItemId}`, { 
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+                });
+                if (response.ok) {
+                    loadCart();
+                } else {
+                    alert('Failed to remove item');
+                }
             } catch (error) {
                 console.error('Error removing item:', error);
             }
         }
 
+        async function clearCart() {
+            if (!confirm('Are you sure you want to clear your entire bag?')) return;
+            try {
+                await fetch('cart?action=clear', { method: 'POST' });
+                loadCart();
+            } catch (error) {
+                console.error('Error clearing cart:', error);
+            }
+        }
+
         window.onload = loadCart;
     </script>
+
 </body>
 </html>

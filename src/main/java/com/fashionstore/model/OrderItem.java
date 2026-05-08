@@ -12,6 +12,7 @@ public class OrderItem {
     // UI fields
     private String productName;
     private String size;
+    private String productImage;
 
     public OrderItem() {}
 
@@ -35,4 +36,7 @@ public class OrderItem {
 
     public String getSize() { return size; }
     public void setSize(String size) { this.size = size; }
+
+    public String getProductImage() { return productImage; }
+    public void setProductImage(String productImage) { this.productImage = productImage; }
 }

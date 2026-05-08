@@ -49,6 +49,8 @@ public class CartServlet extends HttpServlet {
         } else if ("remove".equals(action)) {
             int cartItemId = Integer.parseInt(request.getParameter("cartItemId"));
             cartDAO.removeFromCart(cartItemId);
+        } else if ("clear".equals(action)) {
+            cartDAO.clearCart(cartId);
         }
 
         response.setStatus(HttpServletResponse.SC_OK);

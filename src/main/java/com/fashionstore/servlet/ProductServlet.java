@@ -18,6 +18,7 @@ public class ProductServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         String categoryIdStr = request.getParameter("categoryId");
         String productIdStr = request.getParameter("productId");
+        String searchQuery = request.getParameter("search");
         
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
@@ -26,6 +27,9 @@ public class ProductServlet extends HttpServlet {
             int productId = Integer.parseInt(productIdStr);
             Product product = productDAO.getProductById(productId);
             objectMapper.writeValue(response.getWriter(), product);
+        } else if (searchQuery != null && !searchQuery.trim().isEmpty()) {
+            List<Product> products = productDAO.searchProducts(searchQuery);
+            objectMapper.writeValue(response.getWriter(), products);
         } else if (categoryIdStr != null) {
             int categoryId = Integer.parseInt(categoryIdStr);
             List<Product> products = productDAO.getProductsByCategory(categoryId);

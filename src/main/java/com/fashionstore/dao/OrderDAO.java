@@ -48,6 +48,69 @@ public class OrderDAO {
         }
     }
 
+    public Order getOrderById(int orderId) {
+        String sql = "SELECT * FROM orders WHERE order_id = ?";
+        try (Connection conn = DatabaseConfig.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, orderId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    Order o = mapOrder(rs);
+                    o.setItems(getOrderItemsWithDetails(orderId));
+                    return o;
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
+    private Order mapOrder(ResultSet rs) throws SQLException {
+        Order o = new Order();
+        o.setOrderId(rs.getInt("order_id"));
+        o.setUserId(rs.getInt("user_id"));
+        o.setTotalAmount(rs.getBigDecimal("total_amount"));
+        o.setPaymentMethod(rs.getString("payment_method"));
+        o.setOrderStatus(rs.getString("order_status"));
+        o.setDeliveryName(rs.getString("delivery_name"));
+        o.setDeliveryAddress(rs.getString("delivery_address"));
+        o.setDeliveryCity(rs.getString("delivery_city"));
+        o.setDeliveryPincode(rs.getString("delivery_pincode"));
+        o.setOrderedAt(rs.getTimestamp("ordered_at"));
+        return o;
+    }
+
+    public List<OrderItem> getOrderItemsWithDetails(int orderId) {
+        List<OrderItem> items = new ArrayList<>();
+        String sql = "SELECT oi.*, p.product_name, p.main_image, pv.size " +
+                     "FROM order_items oi " +
+                     "JOIN product_variants pv ON oi.variant_id = pv.variant_id " +
+                     "JOIN products p ON pv.product_id = p.product_id " +
+                     "WHERE oi.order_id = ?";
+        try (Connection conn = DatabaseConfig.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, orderId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    OrderItem item = new OrderItem();
+                    item.setOrderItemId(rs.getInt("order_item_id"));
+                    item.setOrderId(rs.getInt("order_id"));
+                    item.setVariantId(rs.getInt("variant_id"));
+                    item.setQuantity(rs.getInt("quantity"));
+                    item.setPrice(rs.getBigDecimal("price"));
+                    item.setProductName(rs.getString("product_name"));
+                    item.setProductImage(rs.getString("main_image"));
+                    item.setSize(rs.getString("size"));
+                    items.add(item);
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return items;
+    }
+
     public List<Order> getOrdersByUser(int userId) {
         List<Order> orders = new ArrayList<>();
         String sql = "SELECT * FROM orders WHERE user_id = ? ORDER BY ordered_at DESC";
@@ -56,24 +119,7 @@ public class OrderDAO {
             ps.setInt(1, userId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    Order o = new Order();
-                    o.setOrderId(rs.getInt("order_id"));
-                    o.setUserId(rs.getInt("user_id"));
-                    o.setTotalAmount(rs.getBigDecimal("total_amount"));
-                    o.setPaymentMethod(rs.getString("payment_method"));
-                    o.setOrderStatus(rs.getString("order_status"));
-                    o.setDeliveryName(rs.getString("delivery_name"));
-                    o.setDeliveryAddress(rs.getString("delivery_address"));
-                    o.setOrderedAt(rs.getTimestamp("ordered_at"));
-                    
-                    // Simple calculation: Order Date + 5 Days
-                    Timestamp orderTime = o.getOrderedAt();
-                    java.util.Calendar cal = java.util.Calendar.getInstance();
-                    cal.setTimeInMillis(orderTime.getTime());
-                    cal.add(java.util.Calendar.DAY_OF_MONTH, 5);
-                    o.setExpectedDelivery(new java.text.SimpleDateFormat("dd MMM yyyy").format(cal.getTime()));
-                    
-                    orders.add(o);
+                    orders.add(mapOrder(rs));
                 }
             }
         } catch (SQLException e) {

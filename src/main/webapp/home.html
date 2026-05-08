@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Home | Fashion Store</title>
     <link rel="stylesheet" href="css/style.css">
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
 </head>
@@ -20,11 +21,19 @@
             <li><a href="products.html?categoryId=3">Kids</a></li>
         </ul>
         <div class="nav-icons">
-            <a href="profile.html"><i class="fas fa-user"></i></a>
-            <i class="fas fa-search"></i>
-            <a href="cart.html"><i class="fas fa-shopping-bag"></i></a>
-            <a href="logout"
-                style="font-size: 14px; font-weight: 600; text-decoration: none; color: var(--secondary);">Logout</a>
+            <div class="search-container" style="position: relative; display: flex; align-items: center;">
+                <input type="text" id="search-input" placeholder="Search for products..." 
+                    style="padding: 8px 15px; border-radius: 20px; border: 1px solid var(--border-color); width: 200px; font-size: 14px; outline: none;">
+                <i class="fas fa-search" style="position: absolute; right: 10px; color: var(--text-muted);"></i>
+            </div>
+            <a href="profile.html" title="Profile"><i class="fas fa-user"></i></a>
+            <a href="cart.html" title="Cart" style="position: relative;">
+                <i class="fas fa-shopping-bag"></i>
+            </a>
+            <a href="logout" title="Logout"
+                style="font-size: 14px; font-weight: 600; text-decoration: none; color: var(--secondary); display: flex; align-items: center;">
+                <i class="fas fa-sign-out-alt" style="margin-right: 5px;"></i> Logout
+            </a>
         </div>
     </nav>
 
@@ -37,8 +46,7 @@
     <div class="container">
         <h2 style="margin-bottom: 30px; font-weight: 800;">Shop by Category</h2>
         <div class="product-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 60px;">
-            <div class="product-card" style="height: 300px; cursor: pointer;"
-                onclick="location.href='products.html?categoryId=1'">
+            <a href="products.html?categoryId=1" class="product-card category-card" style="height: 300px; text-decoration: none;">
                 <div class="product-img" style="height: 100%;">
                     <img src="https://images.unsplash.com/photo-1490578474895-699cd4e2cf59?auto=format&fit=crop&w=800&q=80"
                         alt="Men">
@@ -47,9 +55,8 @@
                         <h3 style="color: white; font-size: 24px;">MEN</h3>
                     </div>
                 </div>
-            </div>
-            <div class="product-card" style="height: 300px; cursor: pointer;"
-                onclick="location.href='products.html?categoryId=2'">
+            </a>
+            <a href="products.html?categoryId=2" class="product-card category-card" style="height: 300px; text-decoration: none;">
                 <div class="product-img" style="height: 100%;">
                     <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=800&q=80"
                         alt="Women">
@@ -58,9 +65,8 @@
                         <h3 style="color: white; font-size: 24px;">WOMEN</h3>
                     </div>
                 </div>
-            </div>
-            <div class="product-card" style="height: 300px; cursor: pointer;"
-                onclick="location.href='products.html?categoryId=3'">
+            </a>
+            <a href="products.html?categoryId=3" class="product-card category-card" style="height: 300px; text-decoration: none;">
                 <div class="product-img" style="height: 100%;">
                     <img src="https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcRgr7MGAfVv-6S1A-gUw_itxxwV--JwGtYp9tbq00FRqdav_e5fcJhkG1mqqD5stEq-LPXcxwlyUNxch8Nt-I9buGe-v33uFvr0JfIxU-ZGUfuZ-QgoSQy_5w"
                         alt="Kids">
@@ -69,34 +75,56 @@
                         <h3 style="color: white; font-size: 24px;">KIDS</h3>
                     </div>
                 </div>
-            </div>
+            </a>
         </div>
 
         <h2 style="margin-bottom: 30px; font-weight: 800;">Featured Products</h2>
-        <div class="product-grid" id="featured-products">
+        <div class="product-grid" id="featured-products" style="margin-bottom: 60px;">
+            <!-- Loaded via JS -->
+        </div>
+
+        <h2 style="margin-bottom: 30px; font-weight: 800;">Trending Now</h2>
+        <div class="product-grid" id="trending-products" style="margin-bottom: 60px;">
+            <!-- Loaded via JS -->
+        </div>
+
+        <h2 style="margin-bottom: 30px; font-weight: 800;">Recommended For You</h2>
+        <div class="product-grid" id="recommended-products" style="margin-bottom: 60px;">
             <!-- Loaded via JS -->
         </div>
     </div>
 
+
     <script>
-        async function loadFeatured() {
-            const container = document.getElementById('featured-products');
+        async function loadProducts(containerId, sliceStart, sliceEnd) {
+            const container = document.getElementById(containerId);
             try {
-                const response = await fetch('/fashion-store/products');
+                const response = await fetch('products');
                 const products = await response.json();
 
-                products.slice(0, 4).forEach(product => {
+                products.slice(sliceStart, sliceEnd).forEach(product => {
                     const discountPrice = product.basePrice * (1 - product.discountPercent / 100);
+                    const originalPrice = product.basePrice;
                     container.innerHTML += `
                         <div class="product-card" onclick="location.href='product-details.html?id=${product.productId}'">
                             <div class="product-img">
                                 <img src="${product.mainImage}" alt="${product.productName}">
+                                ${product.discountPercent > 0 ? `<div class="discount-badge">-${product.discountPercent.toFixed(0)}%</div>` : ''}
                             </div>
                             <div class="product-info">
                                 <div class="product-brand">${product.brand}</div>
                                 <div class="product-name">${product.productName}</div>
                                 <div class="product-price">
                                     <span class="current-price">₹${discountPrice.toFixed(2)}</span>
+                                    ${product.discountPercent > 0 ? `<span class="original-price">₹${originalPrice.toFixed(0)}</span>` : ''}
+                                </div>
+                                <div class="product-rating">
+                                    <i class="fas fa-star" style="color: #ffc107;"></i>
+                                    <i class="fas fa-star" style="color: #ffc107;"></i>
+                                    <i class="fas fa-star" style="color: #ffc107;"></i>
+                                    <i class="fas fa-star" style="color: #ffc107;"></i>
+                                    <i class="fas fa-star-half-alt" style="color: #ffc107;"></i>
+                                    <span style="font-size: 12px; color: var(--text-muted);">(4.5)</span>
                                 </div>
                             </div>
                         </div>
@@ -104,7 +132,23 @@
                 });
             } catch (e) { console.error(e); }
         }
-        window.onload = loadFeatured;
+
+        window.onload = () => {
+            loadProducts('featured-products', 0, 4);
+            loadProducts('trending-products', 4, 8);
+            loadProducts('recommended-products', 8, 12);
+
+            // Search logic
+            const searchInput = document.getElementById('search-input');
+            searchInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    const query = searchInput.value.trim();
+                    if (query) {
+                        window.location.href = `products.html?search=${encodeURIComponent(query)}`;
+                    }
+                }
+            });
+        };
     </script>
 
 </body>

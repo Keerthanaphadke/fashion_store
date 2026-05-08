@@ -26,10 +26,22 @@ public class OrderServlet extends HttpServlet {
         }
 
         User user = (User) session.getAttribute("user");
-        List<Order> orders = orderDAO.getOrdersByUser(user.getUserId());
+        String orderIdStr = request.getParameter("orderId");
         
         response.setContentType("application/json");
-        objectMapper.writeValue(response.getWriter(), orders);
+        
+        if (orderIdStr != null) {
+            int orderId = Integer.parseInt(orderIdStr);
+            Order order = orderDAO.getOrderById(orderId);
+            if (order != null && order.getUserId() == user.getUserId()) {
+                objectMapper.writeValue(response.getWriter(), order);
+            } else {
+                response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+            }
+        } else {
+            List<Order> orders = orderDAO.getOrdersByUser(user.getUserId());
+            objectMapper.writeValue(response.getWriter(), orders);
+        }
     }
 
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
@@ -75,7 +87,7 @@ public class OrderServlet extends HttpServlet {
                 oi.setPrice(ci.getPrice());
                 orderDAO.addOrderItem(oi);
             }
-            // cartDAO.clearCart(cartId); // Disabled as per user request to keep items in cart
+            cartDAO.clearCart(cartId);
             response.setStatus(HttpServletResponse.SC_OK);
             response.getWriter().write(String.valueOf(orderId));
         } else {

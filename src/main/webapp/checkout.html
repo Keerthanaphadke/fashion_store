@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Checkout | Fashion Store</title>
     <link rel="stylesheet" href="css/style.css">
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
 </head>
@@ -60,7 +61,7 @@
                         </label>
                     </div>
 
-                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 40px;">CONFIRM ORDER</button>
+                    <button type="submit" id="place-order-btn" class="btn btn-primary" style="width: 100%; margin-top: 40px;">CONFIRM ORDER</button>
                 </form>
             </div>
         </div>
@@ -69,6 +70,10 @@
     <script>
         document.getElementById('checkout-form').addEventListener('submit', async (e) => {
             e.preventDefault();
+            const btn = document.getElementById('place-order-btn');
+            btn.disabled = true;
+            btn.innerText = 'PLACING ORDER...';
+            
             const formData = new FormData(e.target);
             const data = new URLSearchParams();
             for (const pair of formData) {
@@ -76,7 +81,7 @@
             }
 
             try {
-                const response = await fetch('/fashion-store/orders', {
+                const response = await fetch('orders', {
                     method: 'POST',
                     body: data
                 });
@@ -87,11 +92,16 @@
                     window.location.href = 'my-orders.html';
                 } else {
                     alert('Failed to place order. Please try again.');
+                    btn.disabled = false;
+                    btn.innerText = 'CONFIRM ORDER';
                 }
             } catch (error) {
                 console.error('Error placing order:', error);
+                btn.disabled = false;
+                btn.innerText = 'CONFIRM ORDER';
             }
         });
     </script>
+
 </body>
 </html>

@@ -279,3 +279,26 @@ nav {
     font-size: 12px;
     font-weight: 600;
 }
+
+.discount-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: var(--primary);
+    color: white;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.product-rating {
+    margin-top: 5px;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+}
+@keyframes slideIn {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}

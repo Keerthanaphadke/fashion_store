@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Orders | Fashion Store</title>
     <link rel="stylesheet" href="css/style.css">
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -61,7 +62,7 @@
     <script>
         async function loadOrders() {
             try {
-                const response = await fetch('/fashion-store/orders');
+                const response = await fetch('orders');
                 if (response.status === 401) {
                     window.location.href = 'login.html';
                     return;
@@ -101,8 +102,11 @@
                                 </div>
                                 <div>
                                     <span>EXPECTED DELIVERY</span>
-                                    <strong style="color: var(--primary);">${order.expectedDelivery}</strong>
+                                    <strong style="color: var(--primary);">${order.expectedDelivery || 'Calculated soon'}</strong>
                                 </div>
+                            </div>
+                            <div style="margin-top: 20px; padding-top: 15px; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end;">
+                                <a href="order-tracking.html?id=${order.orderId}" class="btn" style="padding: 8px 20px; font-size: 12px; border: 1px solid var(--primary); color: var(--primary);">TRACK ORDER</a>
                             </div>
                         </div>
                     `;
@@ -114,5 +118,6 @@
 
         window.onload = loadOrders;
     </script>
+
 </body>
 </html>
